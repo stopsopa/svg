@@ -143,3 +143,10 @@ body {
   font-size: 12px;
   pointer-events: none;
 }
+
+/* ribbon linking to the repository (index.html) makes no sense on paper */
+@media print {
+  github-ribbon {
+    display: none;
+  }
+}

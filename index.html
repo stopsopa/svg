@@ -6,8 +6,16 @@
     <title>SVG icons</title>
     <link rel="stylesheet" href="./dashboard/gcp-css.css" />
     <link rel="stylesheet" href="./dashboard/dashboard.css" />
+    <!-- <github-ribbon>: corner ribbon linking to the repository -->
+    <script
+      src="https://cdn.jsdelivr.net/gh/MarketingPipeline/GitHub-Ribbon-Web-Component/dist/github-ribbon-wc.min.js"
+      defer
+    ></script>
   </head>
   <body>
+    <github-ribbon link="https://github.com/stopsopa/svg" type="right" color="#679d2c" data-testid="github-ribbon"
+      >Fork me on GitHub</github-ribbon
+    >
     <!--
       Dashboard of all icons listed in svg.json (file name -> search phrases), files are in svg/.
       Cards are rendered by dashboard/dashboard.js. Paths are relative, so it works from any subdirectory
