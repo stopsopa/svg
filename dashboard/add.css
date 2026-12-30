@@ -77,6 +77,11 @@
   /* link prefilling the form: below the buttons */
   .add_share {
     --gcp-css-field-gap: 8px;
+
+    /* the whole url as text: it has no spaces, so it has to be allowed to break anywhere */
+    .add_share_link {
+      overflow-wrap: anywhere;
+    }
   }
 
   /* between the buttons of the form and the link prefilling it */

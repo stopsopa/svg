@@ -140,6 +140,7 @@ function refreshShare() {
 
   shareInput.value = url;
   shareLink.href = url;
+  shareLink.textContent = url;
 }
 
 /** "Copied" above the button: the popover and its look are shared with the dashboard (dashboard.css) */
