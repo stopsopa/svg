@@ -1,0 +1,77 @@
+/*
+  Layout of the form adding an icon (add.html): editor with the source of the svg on the left, the svg rendered
+  on the right, the rest of the fields below. Font of the page comes from dashboard.css, fields and buttons
+  from gcp-css.css, the editor is <ace-editor>. All classes have prefix "add_".
+*/
+.add_app {
+  padding-top: 18px;
+
+  /* gcp-css sets "display" on its wrappers and buttons, which would win with the hidden attribute */
+  [hidden] {
+    display: none !important;
+  }
+
+  .add_columns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 16px;
+    margin-bottom: 19px;
+  }
+
+  .add_editor {
+    flex: 1;
+    /* without it a long line of the svg widens the column instead of wrapping */
+    min-width: min(420px, 100%);
+    width: 0;
+
+    &[data-error] ace-editor {
+      outline: 2px solid #d93025;
+    }
+
+    .add_editor_error {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #d93025;
+    }
+  }
+
+  /* the same look and sizes as a card of the dashboard */
+  .add_preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: 260px;
+    min-height: 140px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+
+    /* nothing to show yet: no "broken image" frame */
+    img:not([src]) {
+      display: none;
+    }
+
+    /* the source passed the checks, but the browser can't draw it */
+    &.add_broken {
+      color: #d93025;
+
+      img {
+        display: none;
+      }
+
+      &::after {
+        content: "can't render this svg";
+      }
+    }
+  }
+
+  .add_status {
+    margin: 16px 0 0;
+    overflow-wrap: anywhere;
+
+    &.add_failure {
+      color: #d93025;
+    }
+  }
+}

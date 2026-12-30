@@ -81,7 +81,10 @@ cat <<EEE
   github pages:
     https://stopsopa.github.io/svg/
 
-  add icon:
+  add icon (form, setup: SETUP.md):
+    https://stopsopa.github.io/svg/add.html
+
+  add icon (pipeline):
     https://github.com/stopsopa/svg/actions/workflows/add-svg.yml
 
 EEE

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add svg icon</title>
+    <link rel="stylesheet" href="./dashboard/gcp-css.css" />
+    <link rel="stylesheet" href="./dashboard/dashboard.css" />
+    <link rel="stylesheet" href="./dashboard/add.css" />
+    <!-- <ace-editor>: once per page, it loads Ace itself from data-main-ace -->
+    <script
+      type="module"
+      src="https://stopsopa.github.io/ace-editor-webcomponent/ace-web-component.js"
+      data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js"
+    ></script>
+  </head>
+  <body>
+    <!--
+      Form adding an icon to the repository: nicer front of the manually triggered pipeline
+      .github/workflows/add-svg.yml (GitHub gives only single line inputs there, no preview, no checks).
+      Two columns: source of the svg in an editor on the left, the same svg rendered on the right
+      (big and small, as on the dashboard) to see that it is healthy before it is added.
+      Logic and the format of the url prefilling the form: dashboard/add.js. Manual setup (token): SETUP.md
+    -->
+    <main class="add_app gcp-css">
+      <form id="form" novalidate>
+        <div class="add_columns">
+          <div class="add_editor">
+            <ace-editor id="svg" lang="svg" min-height-lines="12" data-testid="add-svg"></ace-editor>
+            <div class="add_editor_error" id="svg-error" hidden data-testid="add-svg-error"></div>
+          </div>
+
+          <div class="add_preview" id="preview" data-testid="add-preview">
+            <img alt="" height="64" style="max-width: 96px" />
+            <img alt="" height="24" style="max-width: 36px" />
+          </div>
+        </div>
+
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="name"
+            placeholder=" "
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="name-helper"
+            data-testid="add-name"
+          />
+          <label for="name">File name, without .svg *</label>
+          <div class="error" id="name-error"></div>
+          <div class="helper-text" id="name-helper" data-testid="add-final-name">Letters, digits and : _ . -</div>
+        </div>
+
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="search"
+            placeholder=" "
+            autocomplete="off"
+            aria-describedby="search-helper"
+            data-testid="add-search"
+          />
+          <label for="search">Search phrases, separated by commas *</label>
+          <div class="error" id="search-error"></div>
+          <div class="helper-text" id="search-helper">The icon is found by them in the dashboard</div>
+        </div>
+
+        <div class="input-wrapper" id="token-wrapper">
+          <input
+            type="password"
+            id="token"
+            placeholder=" "
+            autocomplete="off"
+            aria-describedby="token-helper"
+            data-testid="add-token"
+          />
+          <label for="token">GitHub token *</label>
+          <div class="error" id="token-error"></div>
+          <div class="helper-text" id="token-helper">
+            Fine-grained, this repository only, Actions: read and write. Kept only in this browser (SETUP.md)
+          </div>
+        </div>
+
+        <button type="submit" id="submit" data-testid="add-submit">Add icon</button>
+        <button type="button" class="secondary" id="forget" hidden data-testid="add-forget-token">Forget token</button>
+        <a href="./" class="gcp-css secondary" data-testid="add-link-dashboard">Dashboard</a>
+      </form>
+
+      <p id="status" class="add_status" role="status" data-testid="add-status"></p>
+    </main>
+
+    <script type="module" src="./dashboard/add.js"></script>
+  </body>
+</html>

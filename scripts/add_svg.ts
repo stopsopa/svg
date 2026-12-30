@@ -11,7 +11,8 @@
  *   SVG_PHRASES - phrases the icon is found by, separated by commas
  *
  * Steps:
- *   1. validate the three values, on any problem exit with code 1 and change nothing
+ *   1. validate the three values (rules: dashboard/svg_rules.js, shared with the form add.html),
+ *      on any problem exit with code 1 and change nothing
  *   2. find a free file name: "name.svg", taken -> "name_1.svg", taken -> "name_2.svg" ...
  *      (taken = a file in svg/ or a key in svg.json, letter case ignored)
  *   3. write svg/<file> and add the entry at the end of svg.json
@@ -30,6 +31,11 @@
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+// rules shared with the form add.html, see the comment in that file
+import { freeFile, normalizeName, normalizePhrases, normalizeSvg } from "../dashboard/svg_rules.js";
+
+export { freeFile, normalizeName, normalizePhrases, normalizeSvg };
+
 export type AddSvgInput = {
   /** directory with svg/ and svg.json */
   root: string;
@@ -39,66 +45,6 @@ export type AddSvgInput = {
 };
 
 export type AddSvgResult = { file: string; phrases: string };
-
-/** "  Trash.SVG " -> "Trash". Throws on characters which could leave svg/ or break a url */
-export function normalizeName(raw: string): string {
-  const name = raw.trim().replace(/\.svg$/i, "");
-
-  if (!/^[A-Za-z0-9][A-Za-z0-9:_.-]*$/.test(name)) {
-    throw new Error(`file name "${raw}" has to start with a letter or digit and contain only letters, digits and : _ . -`);
-  }
-
-  return name;
-}
-
-/** " delete,, remove \n" -> "delete, remove" */
-export function normalizePhrases(raw: string): string {
-  const phrases = raw
-    .split(",")
-    .map((phrase) => phrase.replace(/\s+/g, " ").trim())
-    .filter(Boolean);
-
-  if (phrases.length === 0) {
-    throw new Error("at least one search phrase is required");
-  }
-
-  return phrases.join(", ");
-}
-
-/**
- * Trimmed body. It is only a sanity check of what was pasted, not a sanitizer:
- * the dashboard shows icons through <img>, where an svg can't run scripts anyway.
- */
-export function normalizeSvg(raw: string): string {
-  const body = raw.trim();
-
-  if (!/^<svg[\s>]/i.test(body)) {
-    throw new Error("svg body has to start with <svg");
-  }
-
-  if (!/<\/svg>$/i.test(body)) {
-    throw new Error("svg body has to end with </svg>");
-  }
-
-  if (/<script[\s>]/i.test(body)) {
-    throw new Error("svg body can't contain <script>");
-  }
-
-  return body;
-}
-
-/** "name.svg", or the first free of "name_1.svg", "name_2.svg"... taken: existing file names, any letter case */
-export function freeFile(name: string, taken: string[]): string {
-  const used = new Set(taken.map((file) => file.toLowerCase()));
-
-  let file = `${name}.svg`;
-
-  for (let i = 1; used.has(file.toLowerCase()); i += 1) {
-    file = `${name}_${i}.svg`;
-  }
-
-  return file;
-}
 
 export function addSvg({ root, body, name, phrases }: AddSvgInput): AddSvgResult {
   const svg = normalizeSvg(body);
