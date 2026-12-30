@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Add svg icon</title>
     <link rel="stylesheet" href="./dashboard/gcp-css.css" />
+    <link rel="stylesheet" href="./dashboard/gcp-css-icons.css" />
     <link rel="stylesheet" href="./dashboard/dashboard.css" />
     <link rel="stylesheet" href="./dashboard/add.css" />
     <!-- <github-ribbon>: corner ribbon linking to the repository -->
@@ -92,10 +93,28 @@
         <button type="submit" id="submit" data-testid="add-submit">Add icon</button>
         <button type="button" class="secondary" id="forget" hidden data-testid="add-forget-token">Forget token</button>
         <a href="./" class="gcp-css secondary" data-testid="add-link-dashboard">Dashboard</a>
+
+        <!-- link opening this form filled as it is now (format: dashboard/add.js), refreshed while typing -->
+        <div class="add_share">
+          <div class="input-group">
+            <div class="input-wrapper">
+              <input type="text" id="share" placeholder=" " readonly data-testid="add-share-url" />
+              <label for="share">Link prefilling this form</label>
+            </div>
+            <button type="button" id="share-copy" aria-label="Copy the link" data-testid="add-share-copy">
+              <span class="gcp-icon" data-icon="copy"></span>
+            </button>
+          </div>
+          <a id="share-link" href="./add.html" class="gcp-css secondary" target="_blank" data-testid="add-share-link"
+            >Open the link</a
+          >
+        </div>
       </form>
 
       <p id="status" class="add_status" role="status" data-testid="add-status"></p>
     </main>
+
+    <div id="copied" popover="manual" class="icons_copied" data-testid="add-copied-tooltip">Copied</div>
 
     <script type="module" src="./dashboard/add.js"></script>
   </body>

@@ -18,7 +18,8 @@
  *
  * 1. fill the fields from the url, load svg.json (names already taken)
  * 2. on every change: validate, refresh the preview and the final file name (taken: clone -> clone:1 ...)
- * 3. submit: POST .../actions/workflows/add-svg.yml/dispatches with the token of the user
+ * 3. the link opening the form filled as it is now is kept below the buttons, to copy or open
+ * 4. submit: POST .../actions/workflows/add-svg.yml/dispatches with the token of the user
  *
  * Token: fine-grained personal access token (SETUP.md), kept in localStorage of this browser,
  * sent only to api.github.com.
@@ -41,6 +42,10 @@ const statusLine = byId("status");
 const preview = byId("preview");
 const previews = preview.querySelectorAll("img");
 const svgError = byId("svg-error");
+const shareInput = byId("share");
+const shareLink = byId("share-link");
+const shareCopy = byId("share-copy");
+const copied = byId("copied");
 
 const fields = {
   svg: byId("svg"),
@@ -59,6 +64,8 @@ let submitted = false;
 
 /** the source passed the checks, but the browser failed to draw it */
 let broken = false;
+
+let copiedTimer = null;
 
 function setStatus(message, failure = false) {
   statusLine.textContent = message;
@@ -116,8 +123,45 @@ function requiredToken(raw) {
   return token;
 }
 
+/** link opening this page with the fields filled as now, see "Prefilling from the url" at the top */
+function refreshShare() {
+  const params = new URLSearchParams();
+
+  for (const key of ["svg", "name", "search"]) {
+    const value = fields[key].value.trim();
+
+    if (value !== "") {
+      params.set(key, value);
+    }
+  }
+
+  const hash = params.toString();
+  const url = `${location.origin}${location.pathname}${hash === "" ? "" : `#${hash}`}`;
+
+  shareInput.value = url;
+  shareLink.href = url;
+}
+
+/** "Copied" above the button: the popover and its look are shared with the dashboard (dashboard.css) */
+async function copyShare() {
+  try {
+    await navigator.clipboard.writeText(shareInput.value);
+  } catch (error) {
+    setStatus(`Can't copy the link: ${error.message}`, true);
+    return;
+  }
+
+  clearTimeout(copiedTimer);
+  copied.hidePopover();
+  shareCopy.style.setProperty("anchor-name", "--icons-copied");
+  copied.showPopover();
+  copiedTimer = setTimeout(() => copied.hidePopover(), 1500);
+}
+
 /** validates all fields, refreshes the preview and the final name. Returns the values, null when any is invalid */
 function refresh() {
+  refreshShare();
+
   const svg = check(fields.svg, normalizeSvg, setSvgError);
   const name = check(fields.name, normalizeName);
   const phrases = check(fields.search, normalizePhrases);
@@ -293,6 +337,8 @@ for (const img of previews) {
 }
 
 form.addEventListener("submit", onSubmit);
+shareCopy.addEventListener("click", copyShare);
+shareInput.addEventListener("focus", () => shareInput.select());
 
 forgetButton.addEventListener("click", () => {
   localStorage.removeItem(TOKEN_KEY);

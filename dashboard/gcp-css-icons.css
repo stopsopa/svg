@@ -1,0 +1,29 @@
+/* =============================================================
+   gcp-css-icons.css - list of icons for gcp-css.css, optional.
+
+   Why: an icon in a button without pasting its <svg> into the html every time.
+   The html has only the name:
+
+     <button type="button">Options <span class="gcp-icon" data-icon="caret-down"></span></button>
+
+   The look (size, color, position in a button) is in gcp-css.css, section ICONS.
+   This file is only the list: name -> svg. Load it next to gcp-css.css:
+
+     <link rel="stylesheet" href="gcp-css/gcp-css.css" />
+     <link rel="stylesheet" href="gcp-css/gcp-css-icons.css" />
+
+   ADDING AN ICON
+     1. take the <svg> (for example from https://icon-sets.iconify.design, name "set:icon")
+     2. add a rule below: data-icon="your-name", the svg as data url in --gcp-icon
+        - keep xmlns and viewBox, width / height / fill don't matter (only the shape is used, as a mask)
+        - inside url('...') the svg uses double quotes, the url single ones
+        - # in the svg has to be written as %23
+     3. use it: <span class="gcp-icon" data-icon="your-name"></span>
+
+   The list is yours: keep here only the icons the project uses.
+   ============================================================= */
+
+/* boxicons:copy */
+.gcp-icon[data-icon="copy"] {
+  --gcp-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H10c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2m0 12H10V4h10z"/><path d="M14 20H4V10h2V8H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2v-2h-2z"/></svg>');
+}
