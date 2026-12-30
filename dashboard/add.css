@@ -47,6 +47,12 @@
     border: 1px solid #ddd;
     border-radius: 6px;
 
+    /* edge of the canvas of the svg, to see how the drawing is centered in it.
+       outline, not border: it takes no space, so the sizes of the pictures stay exact */
+    img {
+      outline: 1px solid #999;
+    }
+
     /* nothing to show yet: no "broken image" frame */
     img:not([src]) {
       display: none;

@@ -69,6 +69,12 @@ body {
       align-items: center;
       gap: 16px;
       min-height: 64px;
+
+      /* edge of the canvas of the svg, to see how the drawing is centered in it.
+         outline, not border: it takes no space, so the sizes of the pictures stay exact */
+      img {
+        outline: 1px solid #999;
+      }
     }
 
     /* file missing, empty or not a valid svg */
