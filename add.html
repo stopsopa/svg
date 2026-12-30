@@ -7,6 +7,11 @@
     <link rel="stylesheet" href="./dashboard/gcp-css.css" />
     <link rel="stylesheet" href="./dashboard/dashboard.css" />
     <link rel="stylesheet" href="./dashboard/add.css" />
+    <!-- <github-ribbon>: corner ribbon linking to the repository -->
+    <script
+      src="https://cdn.jsdelivr.net/gh/MarketingPipeline/GitHub-Ribbon-Web-Component/dist/github-ribbon-wc.min.js"
+      defer
+    ></script>
     <!-- <ace-editor>: once per page, it loads Ace itself from data-main-ace -->
     <script
       type="module"
@@ -15,6 +20,9 @@
     ></script>
   </head>
   <body>
+    <github-ribbon link="https://github.com/stopsopa/svg" type="right" color="#679d2c" data-testid="github-ribbon"
+      >Fork me on GitHub</github-ribbon
+    >
     <!--
       Form adding an icon to the repository: nicer front of the manually triggered pipeline
       .github/workflows/add-svg.yml (GitHub gives only single line inputs there, no preview, no checks).
