@@ -17,7 +17,7 @@
  * as on the dashboard: when the browser can't draw it, the icon is not healthy and can't be submitted.
  *
  * 1. fill the fields from the url, load svg.json (names already taken)
- * 2. on every change: validate, refresh the preview and the final file name (taken: clone -> clone_1 ...)
+ * 2. on every change: validate, refresh the preview and the final file name (taken: clone -> clone:1 ...)
  * 3. submit: POST .../actions/workflows/add-svg.yml/dispatches with the token of the user
  *
  * Token: fine-grained personal access token (SETUP.md), kept in localStorage of this browser,
@@ -145,7 +145,7 @@ function refresh() {
 
     nameHelper.textContent = `Will be saved as svg/${file}${collision}`;
   } else if (name) {
-    nameHelper.textContent = `Will be saved as svg/${name}.svg, or with _1, _2... when taken`;
+    nameHelper.textContent = `Will be saved as svg/${name}.svg, or with :1, :2... when taken`;
   } else {
     nameHelper.textContent = NAME_HINT;
   }

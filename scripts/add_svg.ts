@@ -13,7 +13,7 @@
  * Steps:
  *   1. validate the three values (rules: dashboard/svg_rules.js, shared with the form add.html),
  *      on any problem exit with code 1 and change nothing
- *   2. find a free file name: "name.svg", taken -> "name_1.svg", taken -> "name_2.svg" ...
+ *   2. find a free file name: "name.svg", taken -> "name:1.svg", taken -> "name:2.svg" ...
  *      (taken = a file in svg/ or a key in svg.json, letter case ignored)
  *   3. write svg/<file> and add the entry at the end of svg.json
  *   4. print the file name, in GitHub Actions also set outputs "file" and "phrases"
@@ -23,7 +23,7 @@
  *     creates svg/trash.svg, adds "trash.svg": "delete, remove" to svg.json, prints "trash.svg"
  *
  *   the same call again
- *     creates svg/trash_1.svg, prints "trash_1.svg"
+ *     creates svg/trash:1.svg, prints "trash:1.svg"
  *
  *   SVG_BODY='<div></div>' SVG_NAME=trash SVG_PHRASES=delete node scripts/add_svg.ts
  *     prints "add_svg error: svg body has to start with <svg", exit code 1

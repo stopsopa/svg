@@ -1,6 +1,6 @@
 # Adds one icon to the repository. Triggered only manually: Actions -> "add svg" -> "Run workflow".
 #
-# 1. scripts/add_svg.ts saves the svg as svg/<name>.svg (name taken: <name>_1.svg, <name>_2.svg ...)
+# 1. scripts/add_svg.ts saves the svg as svg/<name>.svg (name taken: <name>:1.svg, <name>:2.svg ...)
 #    and registers it in svg.json
 # 2. commit "[new svg] <file> -> <phrases>" is pushed to the branch
 # 3. deploy.yml is started explicitly. A push made with GITHUB_TOKEN never triggers other workflows

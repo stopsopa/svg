@@ -60,14 +60,14 @@ export function normalizeSvg(raw) {
   return body;
 }
 
-/** "name.svg", or the first free of "name_1.svg", "name_2.svg"... taken: existing file names, any letter case */
+/** "name.svg", or the first free of "name:1.svg", "name:2.svg"... taken: existing file names, any letter case */
 export function freeFile(name, taken) {
   const used = new Set(taken.map((file) => file.toLowerCase()));
 
   let file = `${name}.svg`;
 
   for (let i = 1; used.has(file.toLowerCase()); i += 1) {
-    file = `${name}_${i}.svg`;
+    file = `${name}:${i}.svg`;
   }
 
   return file;

@@ -41,8 +41,8 @@ describe("describe_test: scripts/add_svg.ts", () => {
 
   it("freeFile", () => {
     assert.strictEqual(freeFile("a", []), "a.svg");
-    assert.strictEqual(freeFile("a", ["A.svg"]), "a_1.svg");
-    assert.strictEqual(freeFile("a", ["a.svg", "a_1.svg", "a_3.svg"]), "a_2.svg");
+    assert.strictEqual(freeFile("a", ["A.svg"]), "a:1.svg");
+    assert.strictEqual(freeFile("a", ["a.svg", "a:1.svg", "a:3.svg"]), "a:2.svg");
   });
 
   it("addSvg - new file, then collisions", () => {
@@ -54,18 +54,18 @@ describe("describe_test: scripts/add_svg.ts", () => {
       file: "trash.svg",
       phrases: "delete, remove",
     });
-    assert.strictEqual(addSvg({ root, body: SVG, name: "trash.svg", phrases: "x" }).file, "trash_1.svg");
-    assert.strictEqual(addSvg({ root, body: SVG, name: "trash", phrases: "y" }).file, "trash_2.svg");
+    assert.strictEqual(addSvg({ root, body: SVG, name: "trash.svg", phrases: "x" }).file, "trash:1.svg");
+    assert.strictEqual(addSvg({ root, body: SVG, name: "trash", phrases: "y" }).file, "trash:2.svg");
     // registered in svg.json only, no file in svg/
-    assert.strictEqual(addSvg({ root, body: SVG, name: "old", phrases: "z" }).file, "old_1.svg");
+    assert.strictEqual(addSvg({ root, body: SVG, name: "old", phrases: "z" }).file, "old:1.svg");
 
     assert.strictEqual(readFileSync(path.join(root, "svg", "trash.svg"), "utf8"), `${SVG}\n`);
     assert.deepStrictEqual(Object.entries(readJson(root)), [
       ["old.svg", "old"],
       ["trash.svg", "delete, remove"],
-      ["trash_1.svg", "x"],
-      ["trash_2.svg", "y"],
-      ["old_1.svg", "z"],
+      ["trash:1.svg", "x"],
+      ["trash:2.svg", "y"],
+      ["old:1.svg", "z"],
     ]);
   });
 
