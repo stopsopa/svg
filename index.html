@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SVG icons</title>
+    <link rel="stylesheet" href="./dashboard/gcp-css.css" />
+    <link rel="stylesheet" href="./dashboard/dashboard.css" />
+  </head>
+  <body>
+    <!--
+      Dashboard of all icons listed in svg.json (file name -> search phrases), files are in svg/.
+      Cards are rendered by dashboard/dashboard.js. Paths are relative, so it works from any subdirectory
+      (for example GitHub Pages), but it has to be served over http: fetch() doesn't work from file://
+    -->
+    <main class="icons_app gcp-css">
+      <div class="icons_header">
+        <form id="filters" class="icons_filters">
+          <div class="input-wrapper">
+            <input type="search" id="phrase" placeholder=" " autocomplete="off" autofocus data-testid="icons-phrase" />
+            <label for="phrase">Phrases, separated by commas</label>
+          </div>
+          <div class="input-wrapper">
+            <input type="search" id="name" placeholder=" " autocomplete="off" data-testid="icons-name" />
+            <label for="name">Filter by name</label>
+          </div>
+        </form>
+        <p id="status" class="icons_status" role="status" data-testid="icons-status">Loading...</p>
+      </div>
+      <div id="grid" class="icons_grid" data-testid="icons-grid"></div>
+    </main>
+
+    <div id="copied" popover="manual" class="icons_copied" data-testid="icon-copied-tooltip">Copied</div>
+
+    <script type="module" src="./dashboard/dashboard.js"></script>
+  </body>
+</html>
