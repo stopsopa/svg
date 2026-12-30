@@ -17,6 +17,8 @@
     align-items: stretch;
     gap: 16px;
     margin-bottom: 19px;
+    /* --ribbon-space: dashboard.css */
+    padding-right: var(--ribbon-space);
   }
 
   .add_editor {

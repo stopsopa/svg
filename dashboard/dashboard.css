@@ -8,6 +8,8 @@ body {
   font: 14px/1.4 "Google Sans", Roboto, system-ui, sans-serif;
   color: #1c1c1c;
   background: #fff;
+  /* free space kept on the right of the first row of a page, the ribbon in the corner covers that much */
+  --ribbon-space: 150px;
 }
 
 .icons_app {
@@ -21,6 +23,7 @@ body {
       flex-wrap: wrap;
       align-items: center;
       gap: 12px;
+      padding-right: var(--ribbon-space);
     }
 
     .input-wrapper {
@@ -148,5 +151,9 @@ body {
 @media print {
   github-ribbon {
     display: none;
+  }
+
+  body {
+    --ribbon-space: 0px;
   }
 }
