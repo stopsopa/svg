@@ -76,8 +76,14 @@
 
   /* link prefilling the form: below the buttons */
   .add_share {
-    margin-top: 24px;
     --gcp-css-field-gap: 8px;
+  }
+
+  /* between the buttons of the form and the link prefilling it */
+  .add_separator {
+    margin: 20px 0;
+    border: 0;
+    border-top: 1px solid #ddd;
   }
 
   .add_status {
