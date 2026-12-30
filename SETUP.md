@@ -36,7 +36,7 @@ Any other change (html, css, js): run `deploy.yml` by hand as above.
 ## Link prefilling the form
 
 ```
-https://stopsopa.github.io/svg/add.html#svg=<svg>&name=<name>&search=<phrases>
+https://stopsopa.github.io/svg/add.html#name=<name>&search=<phrases>&svg=<svg>
 ```
 
 - every value through `encodeURIComponent()`

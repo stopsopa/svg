@@ -8,8 +8,9 @@
  * place which writes to the repository.
  *
  * Prefilling from the url, every value encoded with encodeURIComponent():
- *   add.html#svg=<svg>&name=<name>&search=<phrases>
- *   add.html?svg=<svg>&name=<name>&search=<phrases>
+ *   add.html#name=<name>&search=<phrases>&svg=<svg>
+ *   add.html?name=<name>&search=<phrases>&svg=<svg>
+ * Order doesn't matter when reading. The link generated here always has svg last.
  * Prefer "#": that part is never sent to the server, so a long svg can't hit its limit of the url length.
  * When both are given "#" wins.
  *
@@ -127,7 +128,8 @@ function requiredToken(raw) {
 function refreshShare() {
   const params = new URLSearchParams();
 
-  for (const key of ["svg", "name", "search"]) {
+  // svg last: it is the long one, the short values stay readable at the beginning of the link
+  for (const key of ["name", "search", "svg"]) {
     const value = fields[key].value.trim();
 
     if (value !== "") {
