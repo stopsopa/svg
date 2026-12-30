@@ -12,6 +12,15 @@ body {
   --ribbon-space: 150px;
 }
 
+/* links at the top of every page (index.html, add.html) */
+.site_header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  padding-right: var(--ribbon-space);
+}
+
 .icons_app {
   .icons_header {
     --gcp-css-field-gap: 0px;

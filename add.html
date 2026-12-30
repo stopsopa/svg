@@ -32,6 +32,26 @@
       Logic and the format of the url prefilling the form: dashboard/add.js. Manual setup (token): SETUP.md
     -->
     <main class="add_app gcp-css">
+      <!-- the same header on every page (look: .site_header of dashboard/dashboard.css) -->
+      <header class="site_header">
+        <a href="https://github.com/stopsopa/svg/blob/main/SETUP.md" target="_blank" data-testid="header-link-setup"
+          >SETUP.md</a
+        >
+        <a href="web+icons://" data-testid="header-link-protocol">web+icons://</a>
+        <a
+          href="https://stopsopa.github.io/pages/services/icons/index.html"
+          target="_blank"
+          data-testid="header-link-icons"
+          >icons</a
+        >
+        <a
+          href="https://github.com/stopsopa/stopsopa.github.io/tree/master/skills_search_other_too/stopsopa_icons"
+          target="_blank"
+          data-testid="header-link-skill"
+          >skill</a
+        >
+      </header>
+
       <form id="form" novalidate>
         <div class="add_columns">
           <div class="add_editor">
