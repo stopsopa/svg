@@ -95,3 +95,14 @@
     }
   }
 }
+
+/* "Copied" of the copy button (look: .icons_copied of dashboard.css): on the left of the button, in the middle
+   of its height. The button is at the right edge of the page, above it the tooltip would hang over the edge.
+   NOTICE: no "display" here - it would show the closed popover */
+.icons_copied.add_copied_left {
+  bottom: auto;
+  right: calc(anchor(left) + 6px);
+  justify-self: auto;
+  align-self: anchor-center;
+  position-try-fallbacks: flip-inline;
+}
