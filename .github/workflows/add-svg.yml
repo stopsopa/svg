@@ -1,0 +1,74 @@
+# Adds one icon to the repository. Triggered only manually: Actions -> "add svg" -> "Run workflow".
+#
+# 1. scripts/add_svg.ts saves the svg as svg/<name>.svg (name taken: <name>_1.svg, <name>_2.svg ...)
+#    and registers it in svg.json
+# 2. commit "[new svg] <file> -> <phrases>" is pushed to the branch
+# 3. deploy.yml is started explicitly. A push made with GITHUB_TOKEN never triggers other workflows
+#    (protection of GitHub against loops), so "on: push" of deploy.yml would not see this commit.
+#
+# Inputs go to the steps through "env", never straight into a script: they are free text.
+name: add svg
+run-name: "add svg: ${{ inputs.name }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      svg:
+        description: "svg body: <svg ...>...</svg>"
+        required: true
+        type: string
+      name:
+        description: "file name, without .svg (letters, digits and : _ . -)"
+        required: true
+        type: string
+      phrases:
+        description: "search phrases, separated by commas"
+        required: true
+        type: string
+
+permissions:
+  contents: write # push of the commit
+  actions: write # start of deploy.yml
+
+# one at a time: each run commits on top of the previous one
+concurrency:
+  group: add-svg
+  cancel-in-progress: false
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      # ref: the current head of the branch, not the commit from the moment of triggering,
+      # which is already old when this run waited in the queue for another one
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: save svg and register it in svg.json
+        id: add
+        env:
+          SVG_BODY: ${{ inputs.svg }}
+          SVG_NAME: ${{ inputs.name }}
+          SVG_PHRASES: ${{ inputs.phrases }}
+        run: node scripts/add_svg.ts
+
+      - name: commit and push
+        env:
+          FILE: ${{ steps.add.outputs.file }}
+          PHRASES: ${{ steps.add.outputs.phrases }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "svg/${FILE}" svg.json
+          git commit -m "[new svg] ${FILE} -> ${PHRASES}"
+          git push
+
+      - name: start deploy.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}"

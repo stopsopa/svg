@@ -1,0 +1,42 @@
+# Releases the repository as it is to GitHub Pages. Everything is static: no build, no dependencies,
+# so it is only checkout -> upload -> deploy.
+#
+# Runs for:
+#   - push to main with "[new svg]" in the message of the newest commit (icon committed by hand)
+#   - workflow_dispatch: started by add-svg.yml after its commit, because a push made with GITHUB_TOKEN
+#     doesn't trigger "on: push". Can be also started manually to release anything else.
+#
+# Requires: Settings -> Pages -> Source: "GitHub Actions".
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# never cancel a deploy in progress, the newest waiting one wins
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[new svg]')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
