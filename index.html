@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="./dashboard/gcp-css.css" />
     <link rel="stylesheet" href="./dashboard/gcp-css-icons.css" />
     <link rel="stylesheet" href="./dashboard/dashboard.css" />
+    <!-- placement of the confirmation next to the pressed button "delete" of a card -->
+    <link rel="stylesheet" href="./dashboard/popover.css" />
     <!-- window.LZString: packs an svg into the link "edit" of a card (dashboard/dashboard.js) -->
     <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js" defer></script>
     <!-- <github-ribbon>: corner ribbon linking to the repository -->
@@ -64,6 +66,24 @@
         <p id="status" class="icons_status" role="status" data-testid="icons-status">Loading...</p>
       </div>
       <div id="grid" class="icons_grid" data-testid="icons-grid"></div>
+
+      <!-- one confirmation for all cards: opened by the trash button of a card, next to it (dashboard/dashboard.js).
+           Enter = yes (focus starts on "Yes"), "No", a click outside and Esc = no -->
+      <div id="confirm-delete" popover data-popover class="top site_confirm" data-testid="icon-delete-confirm">
+        <p>Delete <strong id="confirm-name"></strong>?</p>
+        <button
+          type="button"
+          class="secondary"
+          popovertarget="confirm-delete"
+          popovertargetaction="hide"
+          data-testid="icon-delete-confirm-no"
+        >
+          No
+        </button>
+        <button type="button" class="gcp-error" id="confirm-yes" autofocus data-testid="icon-delete-confirm-yes">
+          Yes, delete
+        </button>
+      </div>
     </main>
 
     <div id="copied" popover="manual" class="icons_copied" data-testid="icon-copied-tooltip">Copied</div>

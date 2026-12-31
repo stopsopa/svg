@@ -95,20 +95,22 @@
         </button>
         <a href="./" class="gcp-css secondary" data-testid="delete-link-dashboard">Dashboard</a>
 
-        <!-- asked next to the button, "No", a click outside and Esc all mean no -->
-        <div id="confirm-delete" popover data-popover class="top delete_confirm" data-testid="delete-confirm">
+        <!-- asked next to the button. Enter = yes (focus starts on "Yes", dashboard/delete.js covers the rest),
+             "No", a click outside and Esc = no -->
+        <div id="confirm-delete" popover data-popover class="top site_confirm" data-testid="delete-confirm">
           <p>Delete <strong id="confirm-name"></strong> from the repository?</p>
           <button
             type="button"
             class="secondary"
             popovertarget="confirm-delete"
             popovertargetaction="hide"
-            autofocus
             data-testid="delete-confirm-no"
           >
             No
           </button>
-          <button type="button" class="gcp-error" id="confirm-yes" data-testid="delete-confirm-yes">Yes, delete</button>
+          <button type="button" class="gcp-error" id="confirm-yes" autofocus data-testid="delete-confirm-yes">
+            Yes, delete
+          </button>
         </div>
       </form>
 

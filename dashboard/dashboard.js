@@ -7,7 +7,7 @@
  * 1. load svg.json and render one card per file
  * 2. both filters are fuzzy (fuzzy.js) and have to match together: they show / hide / reorder the cards
  * 3. click on a card or "copy name" copies the file name without ".svg" and with the prefix "stopsopa:",
- *    "copy svg" copies content of the file, "delete" opens delete.html?name=<name>,
+ *    "copy svg" copies content of the file, the trash button asks for a confirmation and opens delete.html?name=<name>,
  *    "edit" opens the svg in svg_editor (see EDITOR below)
  */
 import { filterIcons, fuzzyMatch, fuzzyMatchAny, splitPhrases } from "./fuzzy.js";
@@ -33,6 +33,8 @@ const nameInput = byId("name");
 const statusLine = byId("status");
 const grid = byId("grid");
 const copied = byId("copied");
+const confirmBox = byId("confirm-delete");
+const confirmName = byId("confirm-name");
 
 /** file name -> its card, created once, so filtering doesn't load the pictures again */
 const cards = new Map();
@@ -114,11 +116,18 @@ function createCard({ file, name }) {
   editLink.textContent = "edit";
   actions.append(editLink);
 
-  // only a link: the page it opens shows the icon again, asks for a confirmation and starts the pipeline
-  const deleteLink = element("a", "gcp-css secondary gcp-error", `icon-delete-${name}`);
-  deleteLink.href = `./delete.html?name=${encodeURIComponent(name)}`;
-  deleteLink.textContent = "delete";
-  actions.append(deleteLink);
+  // trash icon only (svg: gcp-css-icons.css). popovertarget: the browser opens the shared confirmation
+  // next to this button, "Yes" there goes to delete.html (confirmDelete)
+  const deleteButton = element("button", "secondary gcp-error", `icon-delete-${name}`);
+  deleteButton.type = "button";
+  deleteButton.dataset.delete = name;
+  deleteButton.setAttribute("popovertarget", "confirm-delete");
+  deleteButton.setAttribute("aria-label", `Delete ${PREFIX}${name}`);
+
+  const trash = element("span", "gcp-icon");
+  trash.dataset.icon = "delete";
+  deleteButton.append(trash);
+  actions.append(deleteButton);
 
   root.append(sizes, nameNode, phrasesNode, actions);
 
@@ -173,6 +182,16 @@ async function loadSvg(file) {
   }
 
   return svg;
+}
+
+/** name of the icon the open confirmation asks about */
+let deleting = null;
+
+/** "Yes" of the confirmation: delete.html shows the icon once more and starts the pipeline deleting it */
+function confirmDelete() {
+  if (deleting !== null) {
+    location.href = `./delete.html?name=${encodeURIComponent(deleting)}`;
+  }
 }
 
 /** file -> promise of the link to the editor with the svg in its hash, so every file is loaded and packed once */
@@ -250,6 +269,15 @@ async function copySvg(file) {
 async function onGridClick(event) {
   const root = event.target.closest("[data-file]");
 
+  // trash button: the confirmation opens on its own (popovertarget), here only remember which icon it asks about
+  const deleteButton = event.target.closest("[data-delete]");
+
+  if (deleteButton) {
+    deleting = deleteButton.dataset.delete;
+    confirmName.textContent = `${PREFIX}${deleting}`;
+    return;
+  }
+
   const link = event.target.closest("a");
 
   if (link?.dataset.edit) {
@@ -313,6 +341,15 @@ async function start() {
   phraseInput.addEventListener("input", render);
   nameInput.addEventListener("input", render);
   grid.addEventListener("click", onGridClick);
+
+  byId("confirm-yes").addEventListener("click", confirmDelete);
+  // Enter anywhere in the open confirmation = yes, also when the focus is on "No". Esc = no is native (popover)
+  confirmBox.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      confirmDelete();
+    }
+  });
   // "over" and "focusin" bubble, so one listener serves all cards
   grid.addEventListener("pointerover", prepareEdit);
   grid.addEventListener("focusin", prepareEdit);

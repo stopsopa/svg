@@ -36,7 +36,8 @@ The same token serves both forms: `add.html` and `delete.html`.
 
 ## Deleting an icon
 
-- on the dashboard press "delete" on the card of the icon: it opens `delete.html?name=<name>`
+- on the dashboard press the trash button on the card of the icon -> "Yes, delete" (or Enter, Esc = no):
+  it opens `delete.html?name=<name>`
 - press "Delete icon" -> "Yes, delete" (the token is asked for when this browser has none saved)
 
 ## Link prefilling the form

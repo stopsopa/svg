@@ -208,6 +208,14 @@ async function onConfirmed() {
 }
 
 byId("confirm-yes").addEventListener("click", onConfirmed);
+
+// Enter anywhere in the open confirmation = yes, also when the focus is on "No". Esc = no is native (popover)
+confirmBox.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    onConfirmed();
+  }
+});
 byId("form").addEventListener("submit", (event) => event.preventDefault());
 tokenInput.addEventListener("input", () => setTokenError(null));
 

@@ -1,7 +1,7 @@
 /*
   Layout of the page removing an icon (delete.html): the icon as a card of the dashboard, token, buttons and
   the confirmation of the delete. Font of the page comes from dashboard.css, fields and buttons from gcp-css.css,
-  placement of the confirmation from popover.css. All classes have prefix "delete_".
+  the confirmation: .site_confirm of dashboard.css + popover.css. All classes have prefix "delete_".
 */
 .delete_app {
   /* gcp-css sets "display" on its wrappers and buttons, which would win with the hidden attribute */
@@ -70,20 +70,6 @@
       color: #666;
       overflow-wrap: anywhere;
       text-align: center;
-    }
-  }
-
-  /* NOTICE: no "display" here - it would show the closed popover */
-  .delete_confirm {
-    padding: 12px 16px;
-    border: 1px solid #dadce0;
-    border-radius: 8px;
-    box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
-    font-size: 14px;
-    color: #3c4043;
-
-    p {
-      margin: 0 0 8px;
     }
   }
 

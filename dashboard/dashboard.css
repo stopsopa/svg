@@ -21,6 +21,21 @@ body {
   padding-right: var(--ribbon-space);
 }
 
+/* confirmation of a delete, next to the pressed button (placement: popover.css). On the dashboard and in delete.html.
+   NOTICE: no "display" here - it would show the closed popover */
+.site_confirm {
+  padding: 12px 16px;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+  font-size: 14px;
+  color: #3c4043;
+
+  p {
+    margin: 0 0 8px;
+  }
+}
+
 .icons_app {
   .icons_header {
     --gcp-css-field-gap: 0px;
