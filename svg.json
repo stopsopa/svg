@@ -2,6 +2,5 @@
     "boxicons:pause:push.svg": "push, upload",
     "clone.svg": "clone, mirror",
     "pull.svg": "pull, download",
-    "push.svg": "git push",
-    "reicon:download2-duotone.svg": "upload, push"
+    "push.svg": "git push"
 }
