@@ -11,8 +11,7 @@ Things to do by hand, once. Nothing here is needed for local work (`xx dev`).
 - press "Run workflow" -> branch `main` -> "Run workflow"
 - wait for the green run, then open https://stopsopa.github.io/svg/
 
-Later deploys are automatic: after every added icon, or a commit with `[new svg]` in its message.
-Any other change (html, css, js): run `deploy.yml` by hand as above.
+Later deploys are automatic: after every push to `main` and after every icon added by the pipeline.
 
 ## 2. Create the token for the form `add.html`
 

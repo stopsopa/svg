@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SVG icons</title>
     <link rel="stylesheet" href="./dashboard/gcp-css.css" />
+    <link rel="stylesheet" href="./dashboard/gcp-css-icons.css" />
     <link rel="stylesheet" href="./dashboard/dashboard.css" />
     <!-- <github-ribbon>: corner ribbon linking to the repository -->
     <script
@@ -40,6 +41,21 @@
           data-testid="header-link-skill"
           >skill</a
         >
+        <!-- link + its icon. Pressing the icon copies its name (dashboard/header.js) -->
+        <span class="site_header_item">
+          <a href="https://stopsopa.github.io/svg_editor" target="_blank" data-testid="header-link-svg-editor"
+            >svg_editor</a
+          >
+          <span
+            class="site_icon"
+            role="button"
+            tabindex="0"
+            data-copy-icon="fa7-solid:edit"
+            aria-label="Copy name of the icon fa7-solid:edit"
+            data-testid="header-icon-svg-editor"
+            ><span class="gcp-icon" data-icon="edit"></span
+          ></span>
+        </span>
       </header>
       <div class="icons_header">
         <form id="filters" class="icons_filters">
@@ -51,7 +67,9 @@
             <input type="search" id="name" placeholder=" " autocomplete="off" data-testid="icons-name" />
             <label for="name">Filter by name</label>
           </div>
-          <a href="./add.html" class="gcp-css secondary" data-testid="icons-link-add">Add icon</a>
+          <a href="./add.html" class="gcp-css secondary" data-testid="icons-link-add"
+            ><span class="gcp-icon" data-icon="add-svg"></span> Add icon</a
+          >
         </form>
         <p id="status" class="icons_status" role="status" data-testid="icons-status">Loading...</p>
       </div>
@@ -60,6 +78,7 @@
 
     <div id="copied" popover="manual" class="icons_copied" data-testid="icon-copied-tooltip">Copied</div>
 
+    <script type="module" src="./dashboard/header.js"></script>
     <script type="module" src="./dashboard/dashboard.js"></script>
   </body>
 </html>
