@@ -296,7 +296,13 @@ async function onSubmit(event) {
     link.target = "_blank";
     link.dataset.testid = "add-link-runs";
     link.textContent = "runs of the pipeline";
-    statusLine.append(link);
+
+    // svg of the icon: gcp-css-icons.css
+    const icon = document.createElement("span");
+    icon.className = "gcp-icon";
+    icon.dataset.icon = "github";
+
+    statusLine.append(icon, " ", link);
   } catch (error) {
     setStatus(`Can't reach GitHub: ${error.message}`, true);
   } finally {

@@ -3,7 +3,7 @@
 # 1. scripts/add_svg.ts saves the svg as svg/<name>.svg (name taken: <name>:1.svg, <name>:2.svg ...)
 #    and registers it in svg.json
 # 2. commit "[new svg] <file> -> <phrases>" is pushed to the branch
-# 3. deploy.yml is started explicitly. A push made with GITHUB_TOKEN never triggers other workflows
+# 3. deploy.yml is started explicitly and the link to that run is shown in this one. A push made with GITHUB_TOKEN never triggers other workflows
 #    (protection of GitHub against loops), so "on: push" of deploy.yml would not see this commit.
 #
 # Inputs go to the steps through "env", never straight into a script: they are free text.
@@ -68,7 +68,22 @@ jobs:
           git commit -m "[new svg] ${FILE} -> ${PHRASES}"
           git push
 
+      # gh prints the url of the run it started. It is shown as a notice and in the summary of this run,
+      # to get from here straight to the next stage. No url (older gh): link to all runs of deploy.yml.
       - name: start deploy.yml
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}"
+          FILE: ${{ steps.add.outputs.file }}
+        run: |
+          OUTPUT="$(gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}")"
+          echo "${OUTPUT}"
+          URL="$(echo "${OUTPUT}" | grep -Eo 'https://github\.com/[^[:space:]]+/actions/runs/[0-9]+' | head -n 1 || true)"
+          if [ -z "${URL}" ]; then
+            URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/workflows/deploy.yml"
+          fi
+          echo "::notice title=next stage: deploy to github pages::${URL}"
+          cat >> "${GITHUB_STEP_SUMMARY}" <<EOF
+          ### svg/${FILE} committed
+
+          Next stage, deploy to github pages: ${URL}
+          EOF
