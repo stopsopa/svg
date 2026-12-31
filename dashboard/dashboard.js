@@ -108,6 +108,9 @@ function createCard({ file, name }) {
     actions.append(button);
   }
 
+  // end of the first row: "copy name" and "copy svg" above, "edit" and the trash button below
+  actions.append(element("span", "icons_break"));
+
   // href is the bare editor until the link is hovered or focused: prepareEdit() adds the svg to it
   const editLink = element("a", "gcp-css secondary", `icon-edit-${name}`);
   editLink.href = EDITOR;

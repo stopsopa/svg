@@ -144,6 +144,11 @@ body {
       justify-content: center;
       gap: 2px;
 
+      /* full width and no height: what comes after it starts a new row */
+      .icons_break {
+        flex-basis: 100%;
+      }
+
       button,
       a.gcp-css {
         height: 28px;
