@@ -23,7 +23,7 @@
       (for example GitHub Pages), but it has to be served over http: fetch() doesn't work from file://
     -->
     <main class="icons_app gcp-css">
-      <!-- the same header on every page (look: .site_header of dashboard/dashboard.css) -->
+      <!-- header of every page, add.html has one link more: back to this list (look: .site_header of dashboard/dashboard.css) -->
       <header class="site_header">
         <a href="https://github.com/stopsopa/svg/blob/main/SETUP.md" target="_blank" data-testid="header-link-setup"
           >SETUP.md</a
@@ -44,8 +44,6 @@
         <a href="https://stopsopa.github.io/svg_editor" target="_blank" data-testid="header-link-svg-editor"
           ><span class="gcp-icon" data-icon="edit"></span> svg_editor</a
         >
-        <!-- relative: works on github pages (/svg/) and locally -->
-        <a href="./" data-testid="header-link-list">custom icons</a>
       </header>
       <div class="icons_header">
         <form id="filters" class="icons_filters">
