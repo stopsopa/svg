@@ -7,7 +7,8 @@
  * 1. load svg.json and render one card per file
  * 2. both filters are fuzzy (fuzzy.js) and have to match together: they show / hide / reorder the cards
  * 3. click on a card or "copy name" copies the file name without ".svg" and with the prefix "stopsopa:",
- *    "copy svg" copies content of the file
+ *    "copy svg" copies content of the file, "delete" opens delete.html?name=<name>,
+ *    "edit" opens the svg in svg_editor (see EDITOR below)
  */
 import { filterIcons, fuzzyMatch, fuzzyMatchAny, splitPhrases } from "./fuzzy.js";
 
@@ -17,6 +18,13 @@ import { filterIcons, fuzzyMatch, fuzzyMatchAny, splitPhrases } from "./fuzzy.js
  * files, svg.json and "Filter by name" use the bare name.
  */
 const PREFIX = "stopsopa:";
+
+/**
+ * Editor of svg, another project. It takes the svg to edit from the hash of its url: the source of the svg
+ * packed with LZString.compressToEncodedURIComponent() (lz-string, loaded in index.html):
+ *   https://stopsopa.github.io/svg_editor/#DwZwbg5g...
+ */
+const EDITOR = "https://stopsopa.github.io/svg_editor/";
 
 const byId = (id) => document.getElementById(id);
 
@@ -98,6 +106,20 @@ function createCard({ file, name }) {
     actions.append(button);
   }
 
+  // href is the bare editor until the link is hovered or focused: prepareEdit() adds the svg to it
+  const editLink = element("a", "gcp-css secondary", `icon-edit-${name}`);
+  editLink.href = EDITOR;
+  editLink.target = "_blank";
+  editLink.dataset.edit = file;
+  editLink.textContent = "edit";
+  actions.append(editLink);
+
+  // only a link: the page it opens shows the icon again, asks for a confirmation and starts the pipeline
+  const deleteLink = element("a", "gcp-css secondary gcp-error", `icon-delete-${name}`);
+  deleteLink.href = `./delete.html?name=${encodeURIComponent(name)}`;
+  deleteLink.textContent = "delete";
+  actions.append(deleteLink);
+
   root.append(sizes, nameNode, phrasesNode, actions);
 
   return { root, nameNode, phrasesNode };
@@ -153,6 +175,62 @@ async function loadSvg(file) {
   return svg;
 }
 
+/** file -> promise of the link to the editor with the svg in its hash, so every file is loaded and packed once */
+const editUrls = new Map();
+
+function editUrl(file) {
+  if (!editUrls.has(file)) {
+    const url = loadSvg(file).then((svg) => `${EDITOR}#${window.LZString.compressToEncodedURIComponent(svg)}`);
+
+    // a failed load is not remembered: the next hover tries again
+    url.catch(() => editUrls.delete(file));
+    editUrls.set(file, url);
+  }
+
+  return editUrls.get(file);
+}
+
+/**
+ * Hover / focus / touch of a link "edit": the svg is loaded and the link gets its final href, ready before
+ * the click. Not done for all cards up front: that would load every svg twice (the <img> can't give its source).
+ */
+async function prepareEdit(event) {
+  const link = event.target.closest?.("[data-edit]");
+
+  if (!link || link.dataset.ready) {
+    return;
+  }
+
+  try {
+    link.href = await editUrl(link.dataset.edit);
+    link.dataset.ready = "true";
+  } catch {
+    // reported on click (openEdit), a hover should not fill the status line with errors
+  }
+}
+
+/** click faster than the svg was loaded: wait for the link, then open it. Ready link: the browser does it */
+async function openEdit(link, event) {
+  if (link.dataset.ready) {
+    return;
+  }
+
+  event.preventDefault();
+
+  try {
+    const url = await editUrl(link.dataset.edit);
+
+    link.href = url;
+    link.dataset.ready = "true";
+
+    if (!window.open(url, "_blank")) {
+      setStatus("The browser blocked the new tab, press edit again.");
+    }
+  } catch (error) {
+    setStatus(`Can't open the editor: ${error.message}`);
+  }
+}
+
 /** promise given to ClipboardItem: Safari refuses to copy when the file is awaited before calling write() */
 async function copySvg(file) {
   const content = loadSvg(file);
@@ -172,7 +250,14 @@ async function copySvg(file) {
 async function onGridClick(event) {
   const root = event.target.closest("[data-file]");
 
-  if (!root) {
+  const link = event.target.closest("a");
+
+  if (link?.dataset.edit) {
+    openEdit(link, event);
+  }
+
+  // a link of the card ("edit", "delete") navigates on its own, it is not a click copying the name
+  if (!root || link) {
     return;
   }
 
@@ -228,6 +313,10 @@ async function start() {
   phraseInput.addEventListener("input", render);
   nameInput.addEventListener("input", render);
   grid.addEventListener("click", onGridClick);
+  // "over" and "focusin" bubble, so one listener serves all cards
+  grid.addEventListener("pointerover", prepareEdit);
+  grid.addEventListener("focusin", prepareEdit);
+  grid.addEventListener("touchstart", prepareEdit, { passive: true });
   render();
 }
 

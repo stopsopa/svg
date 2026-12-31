@@ -26,16 +26,13 @@
  * a field is edited, so one icon is not added twice by a second press. Every outcome is also shown
  * as a toast in the top right corner (toast.js), the status line below the form keeps the details.
  *
- * Token: fine-grained personal access token (SETUP.md), kept in localStorage of this browser,
- * sent only to api.github.com.
+ * Token and the call of GitHub: github.js, shared with delete.js.
  */
 import { show } from "./toast.js";
+import { TOKEN_KEY, startWorkflow, startedMessage as runsMessage } from "./github.js";
 import { MAX_INPUTS_LENGTH, freeFile, normalizeName, normalizePhrases, normalizeSvg } from "./svg_rules.js";
 
-const REPO = "stopsopa/svg";
 const WORKFLOW = "add-svg.yml";
-const BRANCH = "main";
-const TOKEN_KEY = "svg_github_token";
 
 const byId = (id) => document.getElementById(id);
 
@@ -221,64 +218,17 @@ function setBroken(value) {
 }
 
 /** null: started. Otherwise what went wrong, for the user */
-async function startPipeline({ svg, name, phrases, token }) {
-  const response = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
-    method: "POST",
-    headers: {
-      Accept: "application/vnd.github+json",
-      Authorization: `Bearer ${token}`,
-      "X-GitHub-Api-Version": "2022-11-28",
-    },
-    body: JSON.stringify({ ref: BRANCH, inputs: { svg, name, phrases } }),
-  });
-
-  if (response.ok) {
-    return null;
-  }
-
-  let details = "";
-
-  try {
-    const body = await response.json();
-    details = body.message ?? "";
-  } catch {
-    // no json in the response: the status alone has to do
-  }
-
-  if (response.status === 401) {
-    return `GitHub rejected the token (401 ${details}). Press "Forget token" and paste a valid one.`;
-  }
-
-  if (response.status === 403 || response.status === 404) {
-    return `GitHub refused (${response.status} ${details}). The token needs access to ${REPO} with Actions: read and write.`;
-  }
-
-  return `GitHub responded with ${response.status} ${details}`;
+function startPipeline({ svg, name, phrases, token }) {
+  return startWorkflow(WORKFLOW, { svg, name, phrases }, token);
 }
 
-/**
- * "Pipeline started ... Progress: <github icon> runs of the pipeline", new nodes on every call: the same message
- * is shown in the status line and in the toast. class "gcp-css" on it: a toast lives outside of <main class="gcp-css">,
- * and the look of the link and of the icon comes from there
- */
+/** the same message for the status line and for the toast, each needs its own nodes */
 function startedMessage(file, testid) {
-  const message = document.createElement("span");
-  message.className = "gcp-css";
-
-  const link = document.createElement("a");
-  link.href = `https://github.com/${REPO}/actions/workflows/${WORKFLOW}`;
-  link.target = "_blank";
-  link.dataset.testid = testid;
-  link.textContent = "runs of the pipeline";
-
-  // svg of the icon: gcp-css-icons.css
-  const icon = document.createElement("span");
-  icon.className = "gcp-icon";
-  icon.dataset.icon = "github";
-
-  message.append(`Pipeline started for svg/${file}. It is on the dashboard in about a minute. Progress: `, icon, " ", link);
-
-  return message;
+  return runsMessage(
+    `Pipeline started for svg/${file}. It is on the dashboard in about a minute. Progress:`,
+    WORKFLOW,
+    testid
+  );
 }
 
 /** one toast for the whole attempt (the same key): "starting" turns into the result in place */

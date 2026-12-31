@@ -2,11 +2,12 @@
 # so it is only checkout -> upload -> deploy.
 #
 # Runs for:
-#   - every push to main
-#   - workflow_dispatch: started by add-svg.yml after its "[new svg]" commit. That push is made with
+#   - every push to main, except when the newest commit is one of the pipelines writing to the repository:
+#     "[new svg] ..." (add-svg.yml) and "delete icon: ..." (delete-svg.yml). Those start this workflow
+#     themselves (below), a second run for the same commit would be a waste
+#   - workflow_dispatch: started by add-svg.yml and delete-svg.yml after their commit. That push is made with
 #     GITHUB_TOKEN and GitHub never triggers "on: push" for such a push (protection against loops),
-#     so it is the only way to release an icon added by the pipeline. For the same reason one change
-#     is never deployed twice. Can be also started manually.
+#     so it is the only way to release what a pipeline committed. Can be also started manually.
 #
 # Requires: Settings -> Pages -> Source: "GitHub Actions".
 name: deploy
@@ -28,6 +29,10 @@ concurrency:
 
 jobs:
   deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      !(startsWith(github.event.head_commit.message, '[new svg]') ||
+        startsWith(github.event.head_commit.message, 'delete icon:'))
     runs-on: ubuntu-latest
     environment:
       name: github-pages

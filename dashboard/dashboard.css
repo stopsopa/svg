@@ -129,7 +129,8 @@ body {
       justify-content: center;
       gap: 2px;
 
-      button {
+      button,
+      a.gcp-css {
         height: 28px;
         padding: 0 8px;
         font-size: 13px;
@@ -156,7 +157,7 @@ body {
   pointer-events: none;
 }
 
-/* ribbon linking to the repository (index.html, add.html) makes no sense on paper */
+/* ribbon linking to the repository (every page) makes no sense on paper */
 @media print {
   github-ribbon {
     display: none;

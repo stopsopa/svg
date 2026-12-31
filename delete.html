@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Delete svg icon</title>
+    <link rel="stylesheet" href="./dashboard/gcp-css.css" />
+    <link rel="stylesheet" href="./dashboard/gcp-css-icons.css" />
+    <link rel="stylesheet" href="./dashboard/dashboard.css" />
+    <link rel="stylesheet" href="./dashboard/delete.css" />
+    <!-- toasts in the top right corner (dashboard/toast.js, used by dashboard/delete.js) -->
+    <link rel="stylesheet" href="./dashboard/toast.css" />
+    <!-- placement of the confirmation next to the button "Delete icon" -->
+    <link rel="stylesheet" href="./dashboard/popover.css" />
+    <!-- <github-ribbon>: corner ribbon linking to the repository -->
+    <script
+      src="https://cdn.jsdelivr.net/gh/MarketingPipeline/GitHub-Ribbon-Web-Component/dist/github-ribbon-wc.min.js"
+      defer
+    ></script>
+  </head>
+  <body>
+    <github-ribbon link="https://github.com/stopsopa/svg" type="right" color="#679d2c" data-testid="github-ribbon"
+      >Fork me on GitHub</github-ribbon
+    >
+    <!--
+      Page removing one icon from the repository: delete.html?name=<file name without .svg>, opened by
+      the link "delete" of a card of the dashboard. It shows the icon to be sure it is the right one and
+      starts the pipeline .github/workflows/delete-svg.yml. Logic: dashboard/delete.js. Manual setup (token): SETUP.md
+    -->
+    <main class="delete_app gcp-css">
+      <!-- header of every page, here with one link more: "custom icons", back to the list (look: .site_header of dashboard/dashboard.css) -->
+      <header class="site_header">
+        <a href="https://github.com/stopsopa/svg/blob/main/SETUP.md" target="_blank" data-testid="header-link-setup"
+          >SETUP.md</a
+        >
+        <a href="web+icons://" data-testid="header-link-protocol">web+icons://</a>
+        <a
+          href="https://stopsopa.github.io/pages/services/icons/index.html"
+          target="_blank"
+          data-testid="header-link-icons"
+          >icons</a
+        >
+        <a
+          href="https://github.com/stopsopa/stopsopa.github.io/tree/master/skills_search_other_too/stopsopa_icons"
+          target="_blank"
+          data-testid="header-link-skill"
+          >skill</a
+        >
+        <a href="https://stopsopa.github.io/svg_editor" target="_blank" data-testid="header-link-svg-editor"
+          ><span class="gcp-icon" data-icon="edit"></span> svg_editor</a
+        >
+        <!-- relative: works on github pages (/svg/) and locally -->
+        <a href="./" data-testid="header-link-list">custom icons</a>
+      </header>
+
+      <form id="form" novalidate>
+        <!-- the same look as a card of the dashboard -->
+        <div class="delete_card" data-testid="delete-card">
+          <span class="delete_sizes" id="preview">
+            <img alt="" height="64" style="max-width: 96px" />
+            <img alt="" height="24" style="max-width: 36px" />
+          </span>
+          <div class="delete_name" id="icon-name" data-testid="delete-name"></div>
+          <div class="delete_phrases" id="icon-phrases" data-testid="delete-phrases"></div>
+        </div>
+
+        <div class="input-wrapper" id="token-wrapper">
+          <input
+            type="password"
+            id="token"
+            placeholder=" "
+            autocomplete="off"
+            aria-describedby="token-helper"
+            data-testid="delete-token"
+          />
+          <label for="token">GitHub token *</label>
+          <div class="error" id="token-error"></div>
+          <div class="helper-text" id="token-helper">
+            Fine-grained, this repository only, Actions: read and write. Kept only in this browser (SETUP.md)
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="gcp-error"
+          id="delete"
+          popovertarget="confirm-delete"
+          disabled
+          data-testid="delete-submit"
+        >
+          Delete icon
+        </button>
+        <button type="button" class="secondary" id="forget" hidden data-testid="delete-forget-token">
+          Forget token
+        </button>
+        <a href="./" class="gcp-css secondary" data-testid="delete-link-dashboard">Dashboard</a>
+
+        <!-- asked next to the button, "No", a click outside and Esc all mean no -->
+        <div id="confirm-delete" popover data-popover class="top delete_confirm" data-testid="delete-confirm">
+          <p>Delete <strong id="confirm-name"></strong> from the repository?</p>
+          <button
+            type="button"
+            class="secondary"
+            popovertarget="confirm-delete"
+            popovertargetaction="hide"
+            autofocus
+            data-testid="delete-confirm-no"
+          >
+            No
+          </button>
+          <button type="button" class="gcp-error" id="confirm-yes" data-testid="delete-confirm-yes">Yes, delete</button>
+        </div>
+      </form>
+
+      <p id="status" class="delete_status" role="status" data-testid="delete-status"></p>
+    </main>
+
+    <script type="module" src="./dashboard/delete.js"></script>
+  </body>
+</html>

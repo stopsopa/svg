@@ -23,6 +23,8 @@ Later deploys are automatic: after every push to `main` and after every icon add
   (`Metadata: Read-only` is added by GitHub, leave it)
 - press "Generate token" and copy it (`github_pat_...`), it is shown only once
 
+The same token serves both forms: `add.html` and `delete.html`.
+
 ## 3. Give the token to the form
 
 - go to https://stopsopa.github.io/svg/add.html
@@ -31,6 +33,11 @@ Later deploys are automatic: after every push to `main` and after every icon add
   (`localStorage`) and the field disappears
 - other browser or device: paste it again
 - wrong or expired token: press "Forget token", paste the new one
+
+## Deleting an icon
+
+- on the dashboard press "delete" on the card of the icon: it opens `delete.html?name=<name>`
+- press "Delete icon" -> "Yes, delete" (the token is asked for when this browser has none saved)
 
 ## Link prefilling the form
 

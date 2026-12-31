@@ -101,9 +101,9 @@ node "${ctx.configDir}/scripts/server.ts"
     [`test`]: {
       command: `
 set -e
-node --test "${ctx.configDir}/scripts/add_svg.test.ts"
+node --test "${ctx.configDir}/scripts/add_svg.test.ts" "${ctx.configDir}/scripts/delete_svg.test.ts"
 `,
-      description: `unit tests of scripts/add_svg.ts`,
+      description: `unit tests of scripts/add_svg.ts and scripts/delete_svg.ts`,
     },
     ...setup,
   };

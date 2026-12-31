@@ -1,0 +1,82 @@
+# Removes one icon from the repository. Triggered only manually: by the form delete.html
+# (https://stopsopa.github.io/svg/delete.html?name=<name>) or Actions -> "delete svg" -> "Run workflow".
+# The opposite of add-svg.yml, built the same way.
+#
+# 1. scripts/delete_svg.ts deletes svg/<name>.svg and its entry of svg.json
+# 2. commit "delete icon: <name>" is pushed to the branch
+# 3. deploy.yml is started explicitly and the link to that run is shown in this one. A push made with
+#    GITHUB_TOKEN never triggers other workflows (protection of GitHub against loops), and deploy.yml
+#    skips commits "delete icon:" on its own too, so the release happens exactly once, from here.
+#
+# The input goes to the steps through "env", never straight into a script: it is free text.
+name: delete svg
+run-name: "delete icon: ${{ inputs.name }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "file name of the icon, without .svg"
+        required: true
+        type: string
+
+permissions:
+  contents: write # push of the commit
+  actions: write # start of deploy.yml
+
+# the same group as add-svg.yml: both commit to the branch, so one at a time
+concurrency:
+  group: svg-write
+  cancel-in-progress: false
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    steps:
+      # ref: the current head of the branch, not the commit from the moment of triggering,
+      # which is already old when this run waited in the queue for another one
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: delete svg and its entry of svg.json
+        id: delete
+        env:
+          SVG_NAME: ${{ inputs.name }}
+        run: node scripts/delete_svg.ts
+
+      # "git add -A" on the two paths: stages also the deletion of the file
+      - name: commit and push
+        env:
+          FILE: ${{ steps.delete.outputs.file }}
+          NAME: ${{ steps.delete.outputs.name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- "svg/${FILE}" svg.json
+          git commit -m "delete icon: ${NAME}"
+          git push
+
+      # gh prints the url of the run it started. It is shown as a notice and in the summary of this run,
+      # to get from here straight to the next stage. No url (older gh): link to all runs of deploy.yml.
+      - name: start deploy.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE: ${{ steps.delete.outputs.file }}
+        run: |
+          OUTPUT="$(gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}")"
+          echo "${OUTPUT}"
+          URL="$(echo "${OUTPUT}" | grep -Eo 'https://github\.com/[^[:space:]]+/actions/runs/[0-9]+' | head -n 1 || true)"
+          if [ -z "${URL}" ]; then
+            URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/workflows/deploy.yml"
+          fi
+          echo "::notice title=next stage: deploy to github pages::${URL}"
+          cat >> "${GITHUB_STEP_SUMMARY}" <<EOF
+          ### svg/${FILE} deleted
+
+          Next stage, deploy to github pages: ${URL}
+          EOF

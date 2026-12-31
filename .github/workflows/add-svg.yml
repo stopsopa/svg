@@ -30,9 +30,9 @@ permissions:
   contents: write # push of the commit
   actions: write # start of deploy.yml
 
-# one at a time: each run commits on top of the previous one
+# one at a time: each run commits on top of the previous one. The same group as delete-svg.yml
 concurrency:
-  group: add-svg
+  group: svg-write
   cancel-in-progress: false
 
 jobs:
