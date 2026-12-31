@@ -193,7 +193,8 @@ async function onGridClick(event) {
 
 async function start() {
   try {
-    const response = await fetch("./svg.json");
+    // timestamp: never a cached copy (browser, cdn of GitHub Pages), an icon added a moment ago has to be listed
+    const response = await fetch(`./svg.json?_=${Date.now()}`, { cache: "no-store" });
 
     if (!response.ok) {
       throw new Error(`http status ${response.status}`);

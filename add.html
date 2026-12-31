@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="./dashboard/gcp-css-icons.css" />
     <link rel="stylesheet" href="./dashboard/dashboard.css" />
     <link rel="stylesheet" href="./dashboard/add.css" />
+    <!-- toasts in the top right corner (dashboard/toast.js, used by dashboard/add.js) -->
+    <link rel="stylesheet" href="./dashboard/toast.css" />
     <!-- <github-ribbon>: corner ribbon linking to the repository -->
     <script
       src="https://cdn.jsdelivr.net/gh/MarketingPipeline/GitHub-Ribbon-Web-Component/dist/github-ribbon-wc.min.js"
@@ -50,11 +52,8 @@
           data-testid="header-link-skill"
           >skill</a
         >
-        <!-- link + its icon. Pressing the icon copies its name (dashboard/header.js) -->
+        <!-- icon + its link. Pressing the icon copies its name (dashboard/header.js) -->
         <span class="site_header_item">
-          <a href="https://stopsopa.github.io/svg_editor" target="_blank" data-testid="header-link-svg-editor"
-            >svg_editor</a
-          >
           <span
             class="site_icon"
             role="button"
@@ -64,7 +63,12 @@
             data-testid="header-icon-svg-editor"
             ><span class="gcp-icon" data-icon="edit"></span
           ></span>
+          <a href="https://stopsopa.github.io/svg_editor" target="_blank" data-testid="header-link-svg-editor"
+            >svg_editor</a
+          >
         </span>
+        <!-- relative: works on github pages (/svg/) and locally -->
+        <a href="./" data-testid="header-link-list">custom icons</a>
       </header>
 
       <form id="form" novalidate>

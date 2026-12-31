@@ -22,9 +22,14 @@
  * 3. the link opening the form filled as it is now is kept below the buttons, to copy or open
  * 4. submit: POST .../actions/workflows/add-svg.yml/dispatches with the token of the user
  *
+ * "Add icon" is locked from the press: until GitHub refuses (fix and try again) or, after a success, until
+ * a field is edited, so one icon is not added twice by a second press. Every outcome is also shown
+ * as a toast in the top right corner (toast.js), the status line below the form keeps the details.
+ *
  * Token: fine-grained personal access token (SETUP.md), kept in localStorage of this browser,
  * sent only to api.github.com.
  */
+import { show } from "./toast.js";
 import { MAX_INPUTS_LENGTH, freeFile, normalizeName, normalizePhrases, normalizeSvg } from "./svg_rules.js";
 
 const REPO = "stopsopa/svg";
@@ -67,6 +72,9 @@ let submitted = false;
 let broken = false;
 
 let copiedTimer = null;
+
+/** the request to GitHub is on its way: editing a field must not unlock the button */
+let sending = false;
 
 function setStatus(message, failure = false) {
   statusLine.textContent = message;
@@ -248,35 +256,77 @@ async function startPipeline({ svg, name, phrases, token }) {
   return `GitHub responded with ${response.status} ${details}`;
 }
 
+/**
+ * "Pipeline started ... Progress: <github icon> runs of the pipeline", new nodes on every call: the same message
+ * is shown in the status line and in the toast. class "gcp-css" on it: a toast lives outside of <main class="gcp-css">,
+ * and the look of the link and of the icon comes from there
+ */
+function startedMessage(file, testid) {
+  const message = document.createElement("span");
+  message.className = "gcp-css";
+
+  const link = document.createElement("a");
+  link.href = `https://github.com/${REPO}/actions/workflows/${WORKFLOW}`;
+  link.target = "_blank";
+  link.dataset.testid = testid;
+  link.textContent = "runs of the pipeline";
+
+  // svg of the icon: gcp-css-icons.css
+  const icon = document.createElement("span");
+  icon.className = "gcp-icon";
+  icon.dataset.icon = "github";
+
+  message.append(`Pipeline started for svg/${file}. It is on the dashboard in about a minute. Progress: `, icon, " ", link);
+
+  return message;
+}
+
+/** one toast for the whole attempt (the same key): "starting" turns into the result in place */
+function toast(message, intent, timeout) {
+  show({ key: "add-icon", message, intent, timeout, position: "top-right" });
+}
+
+/** the attempt ended without starting the pipeline: say why and let the user try again */
+function giveUp(message) {
+  setStatus(message, true);
+  toast(message, "danger", 8000);
+  submitButton.disabled = false;
+}
+
 async function onSubmit(event) {
   event.preventDefault();
+
+  // locked before anything else. Unlocked by giveUp(), or after a success by editing a field (unlock())
+  submitButton.disabled = true;
   submitted = true;
 
   const values = refresh();
 
   if (!values) {
-    setStatus("Fix the fields marked red.", true);
+    giveUp("Fix the fields marked red.");
     return;
   }
 
   if (broken) {
-    setStatus("The browser can't render this svg, fix its source first.", true);
+    giveUp("The browser can't render this svg, fix its source first.");
     return;
   }
 
   if (values.svg.length + values.name.length + values.phrases.length > MAX_INPUTS_LENGTH) {
-    setStatus(`Too long: GitHub accepts ${MAX_INPUTS_LENGTH} characters for all fields together.`, true);
+    giveUp(`Too long: GitHub accepts ${MAX_INPUTS_LENGTH} characters for all fields together.`);
     return;
   }
 
-  submitButton.disabled = true;
   setStatus("Starting the pipeline...");
+  toast("Starting the pipeline...", "primary", 0);
+
+  sending = true;
 
   try {
     const failure = await startPipeline(values);
 
     if (failure) {
-      setStatus(failure, true);
+      giveUp(failure);
       return;
     }
 
@@ -289,30 +339,28 @@ async function onSubmit(event) {
     refresh();
 
     statusLine.classList.remove("add_failure");
-    statusLine.replaceChildren(`Pipeline started for svg/${file}. It is on the dashboard in about a minute. Progress: `);
+    statusLine.replaceChildren(startedMessage(file, "add-link-runs"));
 
-    const link = document.createElement("a");
-    link.href = `https://github.com/${REPO}/actions/workflows/${WORKFLOW}`;
-    link.target = "_blank";
-    link.dataset.testid = "add-link-runs";
-    link.textContent = "runs of the pipeline";
-
-    // svg of the icon: gcp-css-icons.css
-    const icon = document.createElement("span");
-    icon.className = "gcp-icon";
-    icon.dataset.icon = "github";
-
-    statusLine.append(icon, " ", link);
+    // stays until closed by hand: its link is the way to the run
+    toast(startedMessage(file, "add-toast-link-runs"), "success", 0);
   } catch (error) {
-    setStatus(`Can't reach GitHub: ${error.message}`, true);
+    giveUp(`Can't reach GitHub: ${error.message}`);
   } finally {
+    sending = false;
+  }
+}
+
+/** after a success the button stays locked until the form is changed */
+function unlock() {
+  if (!sending) {
     submitButton.disabled = false;
   }
 }
 
 async function loadTaken() {
   try {
-    const response = await fetch("./svg.json", { cache: "no-store" });
+    // timestamp: never a cached copy (browser, cdn of GitHub Pages), the names taken have to be current
+    const response = await fetch(`./svg.json?_=${Date.now()}`, { cache: "no-store" });
 
     if (!response.ok) {
       throw new Error(`http status ${response.status}`);
@@ -338,6 +386,7 @@ function prefill() {
 
 for (const input of Object.values(fields)) {
   input.addEventListener("input", refresh);
+  input.addEventListener("input", unlock);
 }
 
 for (const img of previews) {
