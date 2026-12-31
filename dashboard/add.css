@@ -4,7 +4,10 @@
   from gcp-css.css, the editor is <ace-editor>. All classes have prefix "add_".
 */
 .add_app {
-  padding-top: 18px;
+  /* the same space above the links of the header (padding of body, dashboard.css) and below them */
+  .site_header {
+    margin-bottom: 16px;
+  }
 
   /* gcp-css sets "display" on its wrappers and buttons, which would win with the hidden attribute */
   [hidden] {
