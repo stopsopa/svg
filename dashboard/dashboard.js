@@ -6,9 +6,17 @@
  *
  * 1. load svg.json and render one card per file
  * 2. both filters are fuzzy (fuzzy.js) and have to match together: they show / hide / reorder the cards
- * 3. click on a card or "copy name" copies the file name without ".svg", "copy svg" copies content of the file
+ * 3. click on a card or "copy name" copies the file name without ".svg" and with the prefix "stopsopa:",
+ *    "copy svg" copies content of the file
  */
 import { filterIcons, fuzzyMatch, fuzzyMatchAny, splitPhrases } from "./fuzzy.js";
+
+/**
+ * Shown before the name of every icon and copied with it ("clone" -> "stopsopa:clone"): the same "set:icon"
+ * format as names of Iconify, so it is clear the icon comes from this collection. Only for showing and copying:
+ * files, svg.json and "Filter by name" use the bare name.
+ */
+const PREFIX = "stopsopa:";
 
 const byId = (id) => document.getElementById(id);
 
@@ -102,7 +110,7 @@ function render() {
   const nodes = list.map(({ file, name, phrases }) => {
     const { root, nameNode, phrasesNode } = cards.get(file);
 
-    nameNode.replaceChildren(...highlighted(name, fuzzyMatch(name, nameInput.value)));
+    nameNode.replaceChildren(PREFIX, ...highlighted(name, fuzzyMatch(name, nameInput.value)));
     phrasesNode.replaceChildren(
       ...phrases.flatMap((phrase, i) => {
         const nodes = highlighted(phrase, fuzzyMatchAny(phrase, queries));
@@ -171,7 +179,8 @@ async function onGridClick(event) {
   // click on the card outside of the buttons = "copy name"
   const button = event.target.closest("[data-action]") ?? root.querySelector('[data-action="name"]');
   const { file, name } = icons.find((icon) => icon.file === root.dataset.file);
-  const what = button.dataset.action === "svg" ? `svg of ${name}` : name;
+  const fullName = `${PREFIX}${name}`;
+  const what = button.dataset.action === "svg" ? `svg of ${fullName}` : fullName;
 
   picked?.classList.remove("icons_picked");
   picked = root;
@@ -181,7 +190,7 @@ async function onGridClick(event) {
     if (button.dataset.action === "svg") {
       await copySvg(file);
     } else {
-      await navigator.clipboard.writeText(name);
+      await navigator.clipboard.writeText(fullName);
     }
 
     showCopied(button);
