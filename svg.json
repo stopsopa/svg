@@ -1,4 +1,5 @@
 {
     "boxicons:pause:push.svg": "push, upload",
-    "clone.svg": "clone, mirror"
+    "clone.svg": "clone, mirror",
+    "pull.svg": "pull, download"
 }
