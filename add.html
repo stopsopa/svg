@@ -52,21 +52,9 @@
           data-testid="header-link-skill"
           >skill</a
         >
-        <!-- icon + its link. Pressing the icon copies its name (dashboard/header.js) -->
-        <span class="site_header_item">
-          <span
-            class="site_icon"
-            role="button"
-            tabindex="0"
-            data-copy-icon="fa7-solid:edit"
-            aria-label="Copy name of the icon fa7-solid:edit"
-            data-testid="header-icon-svg-editor"
-            ><span class="gcp-icon" data-icon="edit"></span
-          ></span>
-          <a href="https://stopsopa.github.io/svg_editor" target="_blank" data-testid="header-link-svg-editor"
-            >svg_editor</a
-          >
-        </span>
+        <a href="https://stopsopa.github.io/svg_editor" target="_blank" data-testid="header-link-svg-editor"
+          ><span class="gcp-icon" data-icon="edit"></span> svg_editor</a
+        >
         <!-- relative: works on github pages (/svg/) and locally -->
         <a href="./" data-testid="header-link-list">custom icons</a>
       </header>
@@ -156,7 +144,6 @@
 
     <div id="copied" popover="manual" class="icons_copied add_copied_left" data-testid="add-copied-tooltip">Copied</div>
 
-    <script type="module" src="./dashboard/header.js"></script>
     <script type="module" src="./dashboard/add.js"></script>
   </body>
 </html>
