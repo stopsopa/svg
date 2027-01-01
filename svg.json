@@ -1,5 +1,6 @@
 {
     "boxicons:pause:push.svg": "push, upload",
     "pull.svg": "pull, download",
-    "push.svg": "git push"
+    "push.svg": "git push",
+    "sheep.svg": "sheep"
 }
